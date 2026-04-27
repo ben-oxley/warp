@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://cj2h5abkaaq5t"
+path="res://.godot/imported/ray_marcher.glsl-247e9e013c0ef9287f9a475bf4184acd.res"
+
+[deps]
+
+source_file="res://shaders/ray_marcher.glsl"
+dest_files=["res://.godot/imported/ray_marcher.glsl-247e9e013c0ef9287f9a475bf4184acd.res"]
+
+[params]
+

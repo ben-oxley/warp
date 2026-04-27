@@ -1,0 +1,13 @@
+# Godot 4+ specific
+.godot/
+*.import/
+export_presets.godot
+
+# Project specific
+bin/
+*.tmp
+
+# OS specific
+.DS_Store
+Thumbs.db
+.directory
