@@ -33,10 +33,11 @@ layout(std430, set = 0, binding = 2) buffer Lights {
     Light lights[];
 } b_lights;
 
-const float G = 0.5; 
+const float G = 0.05; // Reduced for more realistic/localized lensing
 const float MAX_DIST = 1000.0;
-const int MAX_STEPS = 120; 
-const float MIN_STEP = 0.1;
+const int MAX_STEPS = 250; // Increased to capture subtle lensing
+const float MIN_STEP = 0.05;
+const float PI = 3.14159265;
 
 vec3 get_sky_color(vec3 dir) {
     float t = 0.5 * (dir.y + 1.0);
@@ -56,6 +57,7 @@ void main() {
     if (uv.x >= screen_size.x || uv.y >= screen_size.y) return;
     
     vec2 n_uv = (vec2(uv) / vec2(screen_size) * 2.0 - 1.0);
+    n_uv.y = -n_uv.y; // Flip Y to match standard screen/HUD coordinates
     n_uv.x *= pc.misc.x;
     float tan_fov = tan(pc.misc.y * 0.5);
     vec3 ray_dir = normalize(pc.cam_forward.xyz + n_uv.x * tan_fov * pc.cam_right.xyz + n_uv.y * tan_fov * pc.cam_up.xyz);

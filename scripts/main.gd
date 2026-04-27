@@ -44,6 +44,13 @@ func _ready():
 	hud_label.add_theme_color_override("font_color", Color.CYAN)
 	$CanvasLayer.add_child(hud_label)
 	
+	# Create Target Overlay
+	var hud_overlay = Control.new()
+	hud_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	hud_overlay.set_script(load("res://scripts/hud_overlay.gd"))
+	$CanvasLayer.add_child(hud_overlay)
+	hud_overlay.main = self
+	
 	# Create Crosshair
 	var cross = ColorRect.new()
 	cross.size = Vector2(4, 4)
@@ -51,9 +58,9 @@ func _ready():
 	cross.color = Color.WHITE
 	$CanvasLayer.add_child(cross)
 	
-	# Initial masses
-	masses.append({"position": Vector3(0, 0, -10), "mass": 200.0, "radius": 1.0})
-	masses.append({"position": Vector3(15, 5, -30), "mass": 500.0, "radius": 2.0})
+	# Initial masses (Scaled for better visual/distance ratio)
+	masses.append({"position": Vector3(0, 0, -10), "mass": 30.0, "radius": 1.0})
+	masses.append({"position": Vector3(15, 5, -30), "mass": 60.0, "radius": 2.0})
 	
 	# Initial lights
 	lights.append({
