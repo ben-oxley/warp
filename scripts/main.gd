@@ -26,6 +26,7 @@ var acceleration = 0.5
 var projectiles = [] # Array of {pos, vel, color, life}
 var target_beta = 0.0
 var hud_label: Label
+var show_grid: bool = false
 
 func _ready():
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -98,8 +99,18 @@ func _input(event):
 	if event is InputEventKey:
 		if event.pressed and event.keycode == KEY_SPACE:
 			_fire_laser()
+		if event.pressed and event.keycode == KEY_G:
+			show_grid = !show_grid
+		if event.pressed and event.keycode == KEY_R:
+			_reset_ship()
 		if event.pressed and event.keycode == KEY_ESCAPE:
 			get_tree().quit()
+
+func _reset_ship():
+	camera.global_position = Vector3.ZERO
+	camera.rotation = Vector3.ZERO
+	ship_velocity = Vector3.ZERO
+	projectiles.clear()
 
 func _fire_laser():
 	projectiles.append({
@@ -178,22 +189,31 @@ func _handle_movement(delta):
 	if Input.is_key_pressed(KEY_E): roll -= 1.0
 	camera.rotate_object_local(Vector3.FORWARD, roll * roll_speed * delta)
 	
-	# Linear Velocity (Accelerate/Decelerate)
-	var accel_dir = 0.0
-	if Input.is_key_pressed(KEY_W): accel_dir += 1.0
-	if Input.is_key_pressed(KEY_S): accel_dir -= 1.0
+	# Gravity pull on ship
+	var ship_accel = Vector3.ZERO
+	for m in masses:
+		var to_mass = m.position - camera.global_position
+		var d2 = to_mass.length_squared()
+		var d = sqrt(d2)
+		if d > 0.1:
+			# Use the same G constant as the shader (0.05)
+			ship_accel += (0.05 * m.mass / (d2 * d + 0.1)) * to_mass
 	
-	# Current forward vector in global space
+	ship_velocity += ship_accel * delta
+	
+	# Linear Thrust (User Input)
+	var thrust_dir = 0.0
+	if Input.is_key_pressed(KEY_W): thrust_dir += 1.0
+	if Input.is_key_pressed(KEY_S): thrust_dir -= 1.0
+	
 	var forward = -camera.global_transform.basis.z
+	ship_velocity += forward * thrust_dir * acceleration * delta
 	
-	# Apply acceleration to current velocity vector
-	ship_velocity += forward * accel_dir * acceleration * delta
-	
-	# Limit speed to 0.999c to prevent infinite gamma
+	# Limit speed to 0.999c
 	if ship_velocity.length() > 0.999:
 		ship_velocity = ship_velocity.normalized() * 0.999
 		
-	# Update position based on velocity
+	# Update position
 	camera.global_position += ship_velocity * move_speed * delta
 
 	# Process Projectiles
@@ -240,7 +260,7 @@ func _render(delta):
 		up.x, up.y, up.z, 0.0, # 4: up
 		float(screen_width) / float(screen_height), deg_to_rad(camera.fov), float(masses.size()), float(total_lights.size()), # 5: misc
 		ship_velocity.x, ship_velocity.y, ship_velocity.z, 0.0, # 6: velocity
-		ship_velocity.length(), Time.get_ticks_msec() / 1000.0, 0.0, 0.0 # 7: speed/time
+		ship_velocity.length(), Time.get_ticks_msec() / 1000.0, 1.0 if show_grid else 0.0, 0.0 # 7: speed/time/grid
 	])
 	
 	var compute_list = rd.compute_list_begin()

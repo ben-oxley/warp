@@ -125,6 +125,21 @@ void main() {
             }
         }
         
+        // --- Spacetime Grid Plane ---
+        if (pc.speed.z > 0.5) {
+            float plane_y = -5.0; 
+            float d_plane = (plane_y - ray_pos.y) / ray_dir.y;
+            if (d_plane > 0.0 && d_plane < step_size) {
+                vec3 p = ray_pos + ray_dir * d_plane;
+                float grid_size = 5.0;
+                float line_thick = 0.05;
+                if (fract(p.x / grid_size) < line_thick || fract(p.z / grid_size) < line_thick) {
+                    float dist_fade = exp(-d_plane * 0.05);
+                    color += vec3(0.0, 0.4, 1.0) * dist_fade * 0.5;
+                }
+            }
+        }
+        
         // --- Point Lights (Stars & Projectiles) ---
         for (int l = 0; l < int(pc.misc.w); l++) {
             vec3 lpos = b_lights.lights[l].pos_intensity.xyz;
